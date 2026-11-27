@@ -19,7 +19,7 @@
     var BASE = 'https://go.mypartner.io/business-financing/?ref=001Qk00000dxUurIAE';
     var params = new URLSearchParams(location.search);
     var src = (params.get('s') || 'direct').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'direct';
-    var medium = src === 'web' ? 'referral' : 'social';
+    var medium = (src === 'web' || src.indexOf('web-') === 0) ? 'referral' : 'social';
     var dest = BASE + '&utm_source=' + encodeURIComponent(src) + '&utm_medium=' + medium + '&utm_campaign=rok-bf-direct';
     window.ROK_DEST = dest;
     var gone = false;

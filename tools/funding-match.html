@@ -88,8 +88,8 @@ footer a { color:var(--navy-light); }
 
 <section class="hero">
   <div class="hero-badge">Free Tool · 60 Seconds</div>
-  <h1>Business Funding Match Quiz</h1>
-  <p>Answer 5 quick questions and see which funding, credit or banking option fits your business right now, and why. No sign-up. Your answers stay in your browser.</p>
+  <h1 id="hero-h1">Business Funding Match Quiz</h1>
+  <p id="hero-p">Answer 5 quick questions and see which funding, credit or banking option fits your business right now, and why. No sign-up. Your answers stay in your browser.</p>
 </section>
 
 <main class="container">
@@ -115,17 +115,23 @@ footer a { color:var(--navy-light); }
 <script>
 (function () {
   var LINKS = {
-    rok: 'https://go.mypartner.io/business-financing/?ref=001Qk00000dxUurIAE',
+    rok: '/go/rok/?s=web-quiz',
     nav: 'https://nav.nkwcmr.net/c/6782322/1813107/2410',
     novo: 'https://onboarding.novo.co/signup?referral_code=TieshaMWalters'
   };
   var Q = [
     { k: 'need', q: 'What do you need most right now?', o: [
+      ['gov', 'Carry a government contract', 'Payroll and materials while you wait on an agency or prime contractor to pay'],
       ['cash', 'Working capital', 'Payroll, inventory, a slow season, covering slow-paying customers'],
       ['equipment', 'Equipment or vehicles', 'Trucks, machines, kitchen or shop equipment'],
       ['property', 'Commercial property', 'Buy or refinance a building'],
       ['credit', 'Build business credit', 'Get approved for more, at better rates, later'],
       ['banking', 'A business bank account', 'Separate business and personal money']
+    ]},
+    { k: 'role', when: function () { return A.need === 'gov'; }, q: 'Where are you on the contract?', o: [
+      ['prime', 'Prime contractor', 'A government agency pays you directly'],
+      ['sub', 'Subcontractor', 'A prime contractor pays you'],
+      ['bidding', 'Still bidding', 'No signed contract or task order yet']
     ]},
     { k: 'time', q: 'How long has your business been running?', o: [
       ['new', 'Less than 6 months'], ['mid', '6 months to 2 years'], ['old', 'More than 2 years']
@@ -143,12 +149,16 @@ footer a { color:var(--navy-light); }
   var A = {}, i = 0;
   var stage = document.getElementById('stage'), bar = document.getElementById('bar'), back = document.getElementById('back');
 
+  function applies(n) { return !Q[n].when || Q[n].when(); }
+  function next() { i++; while (i < Q.length && !applies(i)) i++; if (i < Q.length) render(); else result(); }
   function track(name, params) { try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {} }
 
   function render() {
-    bar.style.width = (i / Q.length * 100) + '%';
+    var tot = 0, pos = 0;
+    Q.forEach(function (q, n) { if (applies(n)) { tot++; if (n < i) pos++; } });
+    bar.style.width = (pos / tot * 100) + '%';
     back.hidden = i === 0;
-    var s = Q[i], html = '<div class="step-label">Question ' + (i + 1) + ' of ' + Q.length + '</div><div class="q">' + s.q + '</div><div class="opts">';
+    var s = Q[i], html = '<div class="step-label">Question ' + (pos + 1) + ' of ' + tot + '</div><div class="q">' + s.q + '</div><div class="opts">';
     s.o.forEach(function (o) {
       html += '<button class="opt" data-v="' + o[0] + '">' + o[1] + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>';
     });
@@ -156,9 +166,8 @@ footer a { color:var(--navy-light); }
     stage.querySelectorAll('.opt').forEach(function (b) {
       b.addEventListener('click', function () {
         A[s.k] = b.getAttribute('data-v');
-        if (i === 0) track('funding_quiz_start');
-        i++;
-        if (i < Q.length) render(); else result();
+        if (i === 0) track('funding_quiz_start', { need: A.need });
+        next();
       });
     });
   }
@@ -171,8 +180,9 @@ footer a { color:var(--navy-light); }
     return { p: 'rok', s: (A.credit === 'unknown' || A.credit === 'fair') ? 'nav' : 'novo' };
   }
 
-  var NEED_TXT = { cash: 'working capital', equipment: 'equipment financing', property: 'commercial property financing', credit: 'business credit', banking: 'a business bank account' };
+  var NEED_TXT = { gov: 'working capital or invoice-based financing', cash: 'working capital', equipment: 'equipment financing', property: 'commercial property financing', credit: 'business credit', banking: 'a business bank account' };
   var GUIDE = {
+    gov: ['/blog/funding-for-government-contractors-payroll.html', 'Covering payroll while you wait on a government payment'],
     cash: ['/blog/working-capital-seasonal-businesses-2026.html', 'Working capital options explained'],
     equipment: ['/blog/equipment-financing-101-2026.html', 'Equipment financing 101'],
     property: ['/blog/commercial-real-estate-funding-2026.html', 'Commercial real estate funding guide'],
@@ -189,6 +199,7 @@ footer a { color:var(--navy-light); }
       if (A.rev !== 'low') why.push('Your revenue is in the range (about $10K+/month) their products are built around.');
       if (A.credit === 'good') why.push('Your credit is strong enough to compare several offers.');
       else if (A.credit !== 'poor') why.push('Products are available from about a 500 credit score, so you don\'t need perfect credit.');
+      if (A.need === 'gov') why.push('Working capital and invoice-based funding are the usual ways to cover payroll and materials while you wait out a payment cycle.');
       if (A.speed === 'now') why.push('You need it fast; some products can fund in days once approved.');
       cta = 'See my funding options with ROK';
     } else if (key === 'nav') {
@@ -213,13 +224,24 @@ footer a { color:var(--navy-light); }
     return { name: name, line: line, why: why, cta: cta, link: link };
   }
 
+  function govBox() {
+    if (A.need !== 'gov') return '';
+    var t = {
+      prime: 'A federal agency owes you the money, so financing against those invoices usually needs an <strong>Assignment of Claims</strong> filed with the contracting officer (FAR Subpart 32.8). Ask the lender how they handle it.',
+      sub: 'The prime pays you, not the government, so lenders look at the prime\'s payment record and your subcontract terms. Watch for pay-when-paid clauses: they decide how long you carry the cost.',
+      bidding: 'Most lenders want a signed contract, subcontract or task order before they lend against it. Until then, funding is based on your current revenue, so line it up before award if you\'ll need to hire or buy materials.'
+    }[A.role] || '';
+    return '<div class="why"><strong>For government contracts:</strong><p style="margin:8px 0 6px;font-size:15px;">' + t + '</p>' +
+      '<strong>Have these ready:</strong><ul><li>The signed contract, subcontract or task order</li><li>Your open invoices and how long each has been outstanding</li><li>Recent business bank statements</li><li>Payroll and material costs to carry the job until you\'re paid</li></ul></div>';
+  }
   function result() {
     bar.style.width = '100%';
     back.hidden = false;
     var d = decide(), p = card(d.p, d), s = card(d.s, d), g = GUIDE[A.need];
-    track('funding_quiz_complete', { primary: d.p, secondary: d.s, need: A.need });
+    track('funding_quiz_complete', { primary: d.p, secondary: d.s, need: A.need, role: A.role || '' });
     var html = '<div class="result"><h2>Your best first step</h2><h3>' + p.name + '</h3><p>' + p.line + '</p>' +
       '<div class="why"><strong>Why this fits you:</strong><ul>' + p.why.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul></div>' +
+      govBox() +
       '<a class="cta" href="' + p.link + '" target="_blank" rel="sponsored noopener" data-partner="' + d.p + '">' + p.cta + ' &rarr;</a>' +
       '<a class="guide" href="' + g[0] + '">Read first: ' + g[1] + ' &rarr;</a>' +
       '<div class="also"><h4>Also worth a look: ' + s.name + '</h4><p>' + s.line + '</p>' +
@@ -233,8 +255,15 @@ footer a { color:var(--navy-light); }
     document.getElementById('restart').addEventListener('click', function () { A = {}; i = 0; render(); });
   }
 
+  var pre = new URLSearchParams(location.search).get('need');
+  if (pre === 'gov') {
+    A.need = 'gov'; i = 1;
+    document.getElementById('hero-h1').textContent = 'Funding to Carry a Government Contract';
+    document.getElementById('hero-p').textContent = 'A few quick questions on how to cover payroll and materials while you wait on an agency or prime to pay, and what lenders will ask for. No sign-up. Your answers stay in your browser.';
+    track('funding_quiz_start', { need: 'gov', entry: 'link' });
+  }
   back.addEventListener('click', function () {
-    if (i > 0) { i = Math.min(i, Q.length) - 1; render(); }
+    if (i > 0) { i = Math.min(i, Q.length) - 1; while (i > 0 && !applies(i)) i--; render(); }
   });
   render();
 })();
