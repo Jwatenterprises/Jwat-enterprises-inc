@@ -262,6 +262,12 @@ footer a { color:var(--navy-light); }
     document.getElementById('hero-p').textContent = 'A few quick questions on how to cover payroll and materials while you wait on an agency or prime to pay, and what lenders will ask for. No sign-up. Your answers stay in your browser.';
     track('funding_quiz_start', { need: 'gov', entry: 'link' });
   }
+  if (pre === 'cash') {
+    A.need = 'cash'; i = 1;
+    document.getElementById('hero-h1').textContent = 'Working Capital for Your Slow Season';
+    document.getElementById('hero-p').textContent = 'A few quick questions on covering payroll, inventory and bills through the slow months, and what lenders will ask for. No sign-up. Your answers stay in your browser.';
+    track('funding_quiz_start', { need: 'cash', entry: 'link' });
+  }
   back.addEventListener('click', function () {
     if (i > 0) { i = Math.min(i, Q.length) - 1; while (i > 0 && !applies(i)) i--; render(); }
   });
