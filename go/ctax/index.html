@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tax Help (Community Tax) | JWAT Enterprise</title>
+<style>
+  body { margin: 0; background: #0f172a; color: #e2e8f0; font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  .box { max-width: 460px; text-align: center; }
+  a { color: #fbbf24; }
+  small { color: #94a3b8; display: block; margin-top: 12px; }
+</style>
+<script>
+  // JWAT click counter for the Community Tax partner link (added 2026-12-01).
+  // Counts one GA4 event "ctax_click" (param link_source = ?s=...), then forwards to Community Tax via Awin. Never blocks the visitor.
+  (function () {
+    var BASE = 'https://www.awin1.com/cread.php?awinmid=130537&awinaffid=2881111';
+    var params = new URLSearchParams(location.search);
+    var src = (params.get('s') || 'direct').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'direct';
+    var dest = BASE + '&clickref=' + encodeURIComponent(src);
+    window.CTAX_DEST = dest;
+    var gone = false;
+    function go() { if (!gone) { gone = true; location.replace(dest); } }
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-W8W4W8LPNC', { send_page_view: false, cookie_flags: 'SameSite=None;Secure' });
+    gtag('event', 'ctax_click', { link_source: src, partner: 'community_tax', transport_type: 'beacon', event_callback: go, event_timeout: 1000 });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-W8W4W8LPNC';
+    document.head.appendChild(s);
+    setTimeout(go, 1200);
+  })();
+</script>
+</head>
+<body>
+  <div class="box">
+    <p>Taking you to <strong>Community Tax</strong> for a free consultation…</p>
+    <p><a id="go" href="https://www.awin1.com/cread.php?awinmid=130537&amp;awinaffid=2881111" rel="sponsored noopener">Continue to Community Tax</a></p>
+    <small>JWAT Enterprise is a Community Tax affiliate and may earn a commission. Community Tax is a private company, not the IRS or a government agency. Results vary and are not guaranteed.</small>
+  </div>
+  <script>document.getElementById('go').href = window.CTAX_DEST || document.getElementById('go').href;</script>
+  <noscript><meta http-equiv="refresh" content="0; url=https://www.awin1.com/cread.php?awinmid=130537&amp;awinaffid=2881111&amp;clickref=noscript"></noscript>
+</body>
+</html>
